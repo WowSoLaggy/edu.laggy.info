@@ -438,8 +438,8 @@ class SpellingGame {
         if (!this.currentWord.exactCase) {
             return entered.toLowerCase() === expected.toLowerCase();
         }
-        // Кремль: всё слово, включая заглавную К
-        if (expected === 'Кремль') return entered === expected;
+        // Одно слово с заглавной: Кремль, Москва — совпадает вся строка
+        if (expected.indexOf(' ') === -1) return entered === expected;
         // Красная площадь: регистр обязателен только у К и п
         if (entered.toLowerCase() !== expected.toLowerCase()) return false;
         for (let i = 0; i < expected.length; i++) {
@@ -487,17 +487,24 @@ class SpellingGame {
         container.innerHTML = '';
 
         // Generate options: correct + wrong (remove duplicates)
-        const wrongOptions = [...new Set(this.currentWord.wrong)]; // Remove duplicates
-        const allOptions = [...wrongOptions, this.currentWord.correct];
-        
-        // Remove duplicates from all options
-        const uniqueOptions = [...new Set(allOptions)];
-        
-        // Shuffle options
-        for (let i = uniqueOptions.length - 1; i > 0; i--) {
+        const correct = this.currentWord.correct;
+        const wrongOptions = [...new Set(this.currentWord.wrong)].filter(w => w !== correct);
+
+        // Shuffle the wrong options
+        for (let i = wrongOptions.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
-            [uniqueOptions[i], uniqueOptions[j]] = [uniqueOptions[j], uniqueOptions[i]];
+            [wrongOptions[i], wrongOptions[j]] = [wrongOptions[j], wrongOptions[i]];
         }
+
+        // Put the correct answer on a random position (not the same as last time when possible)
+        const total = wrongOptions.length + 1;
+        let correctPos = Math.floor(Math.random() * total);
+        if (total > 2 && correctPos === this.lastCorrectPos) {
+            correctPos = (correctPos + 1 + Math.floor(Math.random() * (total - 1))) % total;
+        }
+        this.lastCorrectPos = correctPos;
+        const uniqueOptions = wrongOptions.slice();
+        uniqueOptions.splice(correctPos, 0, correct);
 
         // Create option buttons
         uniqueOptions.forEach(option => {
@@ -543,8 +550,11 @@ class SpellingGame {
         input.maxLength = 1;
         input.className = 'missing-letter-input';
         input.style.fontSize = '1em';
-        input.style.width = '30px';
-        input.style.height = '30px';
+        input.style.boxSizing = 'border-box';
+        input.style.width = '1.3em';
+        input.style.height = '1.5em';
+        input.style.padding = '0';
+        input.style.lineHeight = '1.2';
         input.style.textAlign = 'center';
         input.style.border = '2px solid #8B0000';
         input.style.borderRadius = '8px';

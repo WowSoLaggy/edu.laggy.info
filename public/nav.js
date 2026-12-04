@@ -13,8 +13,6 @@
         'spelling3.html': { title: 'Орфограммы', parent: 'russian3.html' },
         'orthoepic3.html': { title: 'Орфоэпический словарь', parent: 'russian3.html' },
         'english-tobe.html': { title: 'to be', parent: 'english3.html' },
-        'english-food.html': { title: 'Food', parent: 'english3.html' },
-        'english-food-meanings.html': { title: 'Значения', parent: 'english-food.html' },
         'math-add.html': { title: 'Сложение и вычитание', parent: 'math.html' },
         'math-mult.html': { title: 'Умножение и деление', parent: 'math.html' },
         'math1.html': { title: 'Одно действие', parent: 'math-add.html' },
@@ -47,9 +45,10 @@
         var set = '1';
         try {
             var raw = new URLSearchParams(location.search).get('set');
-            if (raw === '2' || raw === 'all') set = raw;
+            if (raw === '2' || raw === '3' || raw === 'all') set = raw;
         } catch (e) {}
         if (file === 'orthoepic3-quiz.html' && set === 'all') return 'Оба столбика';
+        if (set === '3') return '3 столбик';
         return set === '2' ? '2 столбик' : '1 столбик';
     }
 
